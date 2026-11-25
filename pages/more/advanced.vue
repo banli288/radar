@@ -564,7 +564,9 @@ export default {
             if (res_reset) {
               clearTimeout(timer);
               uni.showToast({ title: that.$t("aconfig.modal.restoresuccess") });
-              // that.radar_read()
+              // 等"恢复成功"提示完整显示后再开始回读
+              await new Promise((resolve) => setTimeout(resolve, 1000));
+              await that.radar_read();
             }
           }
         },
