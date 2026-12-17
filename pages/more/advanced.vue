@@ -79,7 +79,7 @@
         <button
           class="btn"
           hover-class="btn_hover"
-          :disabled="!connect_state"
+          :disabled="!connect_state || !isFirmwareSupported"
           @tap="radar_read()"
         >
           {{ $t("b_readParam") }}
@@ -111,11 +111,11 @@
           {{ $t("b_restore") }}
         </button>
       </view>
-      <!-- <view class="row" style="margin-bottom: 20rpx">
+      <view class="row" style="margin-bottom: 20rpx">
         <button
           class="btn"
           hover-class="btn_hover"
-          :disabled="!connect_state"
+          :disabled="!connect_state || !isFirmwareSupported"
           @tap="radar_light()"
         >
           {{ $t("b_turnOffLight") }}
@@ -123,12 +123,12 @@
         <button
           class="btn"
           hover-class="btn_hover"
-          :disabled="!connect_state"
+          :disabled="!connect_state || !isFirmwareSupported"
           @tap="radar_gateDown()"
         >
           {{ $t("b_studyGateDown") }}
         </button>
-      </view> -->
+      </view>
       <!-- <view class="card">
 				<button class="btn" hover-class="btn_hover" style="width: 100%;" :disabled="!connect_state"
 					@tap="ble_dis_con()">{{$t("aconfig.btnBleAutoConnect")}}</button>
@@ -151,6 +151,7 @@ import {
   restore,
   turnOffLight,
   studyGateDown,
+  get_production,
 } from "../../tools/radar_port";
 export default {
   data() {
@@ -176,6 +177,15 @@ export default {
   },
   computed: {
     ...mapState(["connect_state"]),
+
+    isFirmwareSupported() {
+      const swVer = store.state.product_info.sw_ver || "0";
+      const ver = swVer.split(".").map(Number);
+      const major = ver[0] || 0;
+      const minor = ver[1] || 0;
+      return major > 1 || (major === 1 && minor >= 17);
+    },
+
     isEnglish() {
       return this.$i18n.locale === "en";
     },
@@ -438,6 +448,9 @@ export default {
       uni.showLoading({ title: that.$t("aconfig.modal.reading"), mask: true });
 
       const res = await advanced_read();
+      const product = await get_production();
+      console.log("product", product);
+
       console.log(res);
       if (res) {
         clearTimeout(timer);
